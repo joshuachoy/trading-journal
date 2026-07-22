@@ -1,0 +1,38 @@
+{
+  "rules": [
+    "Write the full conditional plan before any trade: entry, size, stop, TP, expected P&L",
+    "Size at the midpoint of your considered range — never the floor",
+    "Trail the stop behind the move at a distance — not just above entry",
+    "Ask: if P&L were flat right now, would I take this trade at this size?",
+    "Cutting a position is not abandoning a thesis. Cut, wait, re-enter.",
+    "Client orders: received → written → entered → confirmed. No assumptions on level.",
+    "In a prop seat, correct analysis at wrong size is not a partial success.",
+    "A feeling is not a thesis change. The only valid exits are stop hit or thesis changed."
+  ],
+  "sizing": [
+    {
+      "conviction": "3/5",
+      "size": "1–2mio — probe only"
+    },
+    {
+      "conviction": "4/5",
+      "size": "3–5mio"
+    },
+    {
+      "conviction": "5/5",
+      "size": "Full size, trailing stop mandatory"
+    }
+  ],
+  "patterns": [
+    "Undersizing vs conviction",
+    "Loss aversion / reactive exits",
+    "Impatience / early TP",
+    "Operational / flow management errors",
+    "Low-conviction unplanned trades",
+    "FOMO / chasing entries",
+    "Thesis rigidity / macro blindness",
+    "Unplanned averaging down",
+    "Revenge / whipsaw trading",
+    "Daily P&L anchoring"
+  ]
+}
