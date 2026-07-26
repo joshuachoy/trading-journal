@@ -15,7 +15,7 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
     { id: 'insights', label: 'Insights', icon: '💡' },
     { id: 'macro', label: 'Macro', icon: '🌍' },
     { id: 'reflections', label: 'Reflections', icon: '🤔' },
-    { id: 'settings', label: 'Settings', icon: '⚙️' },
+    { id: 'data', label: 'Data', icon: '💾' },
   ];
 
   return (
@@ -46,8 +46,8 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
 
       {/* Footer */}
       <div className="p-4 border-t border-trading-gray text-xs text-gray-400">
-        <p>v1.0.0</p>
-        <p className="mt-2">Deployed to GitHub Pages</p>
+        <p>v2.0.0 — Local Storage</p>
+        <p className="mt-2">Data stored in your browser</p>
       </div>
     </nav>
   );
