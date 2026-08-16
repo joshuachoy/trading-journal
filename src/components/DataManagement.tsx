@@ -1,30 +1,16 @@
-import { useRef, useState } from 'react';
+import { githubAPI } from '../utils/github';
 
 interface DataManagementProps {
   onExport: () => void;
-  onImport: (file: File) => Promise<void>;
-  onReset: () => void;
+  onReload: () => void;
+  onDisconnect: () => void;
   sessionCount: number;
+  loading: boolean;
+  error: string | null;
 }
 
-export function DataManagement({ onExport, onImport, onReset, sessionCount }: DataManagementProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const [importSuccess, setImportSuccess] = useState('');
-
-  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      await onImport(file);
-      setImportSuccess('Data imported successfully!');
-      setTimeout(() => setImportSuccess(''), 3000);
-    }
-  };
-
-  const handleReset = () => {
-    onReset();
-    setShowResetConfirm(false);
-  };
+export function DataManagement({ onExport, onReload, onDisconnect, sessionCount, loading, error }: DataManagementProps) {
+  const config = githubAPI.getConfig();
 
   return (
     <div className="p-8 max-w-2xl">
@@ -40,20 +26,29 @@ export function DataManagement({ onExport, onImport, onReset, sessionCount }: Da
               <span className="font-mono text-trading-green">{sessionCount}</span>
             </p>
             <p className="text-gray-300">
-              <span className="text-gray-400">Storage:</span>{' '}
-              <span className="font-mono text-trading-green">Browser Local Storage</span>
+              <span className="text-gray-400">Backend:</span>{' '}
+              <span className="font-mono text-trading-green">GitHub ({config ? `${config.owner}/${config.repo}@${config.branch}` : 'not connected'})</span>
             </p>
             <p className="text-xs text-gray-400 mt-3">
-              All data is stored locally in your browser. It persists between sessions but is specific to this device and browser.
+              Every save writes a commit directly to the repo above via the GitHub Contents API. A local browser
+              cache is kept only for instant loading and offline fallback — GitHub is the source of truth.
             </p>
+            {error && <p className="text-trading-red text-sm mt-3">Last sync error: {error}</p>}
           </div>
+          <button
+            onClick={onReload}
+            disabled={loading}
+            className="mt-4 bg-trading-gray text-white font-bold py-2 px-6 rounded hover:bg-opacity-80 disabled:opacity-50 transition"
+          >
+            {loading ? 'Syncing...' : 'Reload from GitHub'}
+          </button>
         </div>
 
         {/* Export */}
         <div className="bg-trading-dark border border-trading-gray rounded-lg p-6">
-          <h2 className="text-xl font-bold text-trading-green mb-4">Export Data</h2>
+          <h2 className="text-xl font-bold text-trading-green mb-4">Export Backup</h2>
           <p className="text-gray-400 text-sm mb-4">
-            Download all your journal data as a JSON file. Use this for backups or to transfer data between devices.
+            Download the current journal as a JSON file, as an extra local backup alongside the GitHub history.
           </p>
           <button
             onClick={onExport}
@@ -63,62 +58,18 @@ export function DataManagement({ onExport, onImport, onReset, sessionCount }: Da
           </button>
         </div>
 
-        {/* Import */}
-        <div className="bg-trading-dark border border-trading-gray rounded-lg p-6">
-          <h2 className="text-xl font-bold text-trading-green mb-4">Import Data</h2>
-          <p className="text-gray-400 text-sm mb-4">
-            Import a previously exported JSON backup. This will replace all current data.
-          </p>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            onChange={handleImport}
-            className="hidden"
-          />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="bg-trading-gray text-white font-bold py-2 px-6 rounded hover:bg-opacity-80 transition"
-          >
-            Import from File
-          </button>
-          {importSuccess && (
-            <p className="text-trading-green text-sm mt-3">{importSuccess}</p>
-          )}
-        </div>
-
-        {/* Reset */}
+        {/* Disconnect */}
         <div className="bg-trading-dark border border-trading-red border-opacity-30 rounded-lg p-6">
-          <h2 className="text-xl font-bold text-trading-red mb-4">Reset Data</h2>
+          <h2 className="text-xl font-bold text-trading-red mb-4">Disconnect</h2>
           <p className="text-gray-400 text-sm mb-4">
-            Reset all data back to the original 30 seed sessions. This cannot be undone.
+            Clear the stored token and repo config from this browser. Nothing in GitHub is affected.
           </p>
-          {!showResetConfirm ? (
-            <button
-              onClick={() => setShowResetConfirm(true)}
-              className="bg-trading-red bg-opacity-20 text-trading-red font-bold py-2 px-6 rounded border border-trading-red border-opacity-50 hover:bg-opacity-30 transition"
-            >
-              Reset to Defaults
-            </button>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-trading-red text-sm font-bold">Are you sure? This will delete all your data.</p>
-              <div className="flex gap-3">
-                <button
-                  onClick={handleReset}
-                  className="bg-trading-red text-white font-bold py-2 px-6 rounded hover:bg-opacity-80 transition"
-                >
-                  Yes, Reset
-                </button>
-                <button
-                  onClick={() => setShowResetConfirm(false)}
-                  className="bg-trading-gray text-white font-bold py-2 px-6 rounded hover:bg-opacity-80 transition"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
+          <button
+            onClick={onDisconnect}
+            className="bg-trading-red bg-opacity-20 text-trading-red font-bold py-2 px-6 rounded border border-trading-red border-opacity-50 hover:bg-opacity-30 transition"
+          >
+            Disconnect
+          </button>
         </div>
       </div>
     </div>

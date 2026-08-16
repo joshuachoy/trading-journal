@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigation } from './components/Navigation';
+import { Settings } from './components/Settings';
 import { Dashboard } from './components/Dashboard';
 import { NewEntry } from './components/NewEntry';
 import { SessionBrowser } from './components/SessionBrowser';
@@ -15,6 +16,10 @@ type Page = 'dashboard' | 'new-entry' | 'sessions' | 'analytics' | 'patterns' | 
 function App() {
   const [currentPage, setCurrentPage] = useState<Page>('dashboard');
   const store = useDataStore();
+
+  if (!store.isConfigured) {
+    return <Settings configure={store.configure} />;
+  }
 
   const handleNavigate = (page: string) => {
     setCurrentPage(page as Page);
@@ -39,7 +44,16 @@ function App() {
       case 'reflections':
         return <Reflections />;
       case 'data':
-        return <DataManagement onExport={store.exportData} onImport={store.importData} onReset={store.resetData} sessionCount={store.data.sessions.length} />;
+        return (
+          <DataManagement
+            onExport={store.exportData}
+            onReload={store.loadData}
+            onDisconnect={store.disconnect}
+            sessionCount={store.data.sessions.length}
+            loading={store.loading}
+            error={store.error}
+          />
+        );
       default:
         return <Dashboard onNavigate={handleNavigate} />;
     }
@@ -49,6 +63,17 @@ function App() {
     <div className="flex h-screen bg-trading-darker overflow-hidden">
       <Navigation currentPage={currentPage} onNavigate={handleNavigate} />
       <main className="flex-1 overflow-y-auto">
+        {store.error && (
+          <div className="bg-red-900 bg-opacity-20 border-b border-trading-red px-6 py-3 flex items-center justify-between gap-4">
+            <p className="text-trading-red text-sm">GitHub sync error: {store.error}</p>
+            <button
+              onClick={store.disconnect}
+              className="text-xs text-trading-red border border-trading-red border-opacity-50 rounded px-3 py-1 hover:bg-trading-red hover:bg-opacity-10 transition whitespace-nowrap"
+            >
+              Reconnect
+            </button>
+          </div>
+        )}
         {renderPage()}
       </main>
     </div>

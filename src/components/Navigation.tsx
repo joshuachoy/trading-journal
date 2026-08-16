@@ -46,8 +46,8 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
 
       {/* Footer */}
       <div className="p-4 border-t border-trading-gray text-xs text-gray-400">
-        <p>v2.0.0 — Local Storage</p>
-        <p className="mt-2">Data stored in your browser</p>
+        <p>v3.0.0 — GitHub Backed</p>
+        <p className="mt-2">Every entry is a commit</p>
       </div>
     </nav>
   );

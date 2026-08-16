@@ -1,161 +1,209 @@
 import { useState, useCallback, useEffect } from 'react';
-import type { AppData, TradingSession, Insight, MacroInsight } from '../types';
-import { SEED_DATA } from '../data/seedData';
+import { githubAPI } from '../utils/github';
+import type { AppData, TradingSession, Insight, MacroInsight, Config } from '../types';
 
-const STORAGE_KEY = 'trading_journal_data';
+const CACHE_KEY = 'trading_journal_cache';
 
-function loadFromStorage(): AppData {
+const EMPTY_DATA: AppData = {
+  config: { rules: [], sizing: [], patterns: [] },
+  sessions: [],
+  insights: [],
+  macro: [],
+};
+
+function loadCache(): AppData | null {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored);
-    }
-  } catch (e) {
-    console.error('Failed to load from localStorage:', e);
+    const stored = localStorage.getItem(CACHE_KEY);
+    return stored ? (JSON.parse(stored) as AppData) : null;
+  } catch {
+    return null;
   }
-  // First time: use seed data
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_DATA));
-  return SEED_DATA;
 }
 
-function saveToStorage(data: AppData): void {
+function saveCache(data: AppData): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
-    console.error('Failed to save to localStorage:', e);
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // Cache is best-effort; ignore quota/serialization errors.
   }
 }
 
 export function useDataStore() {
-  const [data, setData] = useState<AppData>(loadFromStorage);
+  const [data, setData] = useState<AppData>(() => loadCache() ?? EMPTY_DATA);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isConfigured, setIsConfigured] = useState(() => !!githubAPI.getConfig());
 
-  // Always configured since we use localStorage
-  const isConfigured = true;
+  const configure = useCallback((token: string, owner: string, repo: string, branch: string) => {
+    githubAPI.setConfig(token, owner, repo, branch);
+    setIsConfigured(true);
+  }, []);
 
-  // Save to localStorage whenever data changes
-  useEffect(() => {
-    saveToStorage(data);
-  }, [data]);
+  const disconnect = useCallback(() => {
+    githubAPI.clearConfig();
+    setIsConfigured(false);
+  }, []);
 
-  // Load data (reload from storage)
+  // Pull the latest state from GitHub — the source of truth whenever configured.
   const loadData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    if (!githubAPI.getConfig()) return;
     try {
-      const loaded = loadFromStorage();
-      setData(loaded);
+      setLoading(true);
+      setError(null);
+
+      const configData = await githubAPI.readJSON<Config>('data/config.json');
+
+      const sessionFiles = await githubAPI.listFiles('data/sessions');
+      const sessions: TradingSession[] = [];
+      for (const file of sessionFiles) {
+        if (file.endsWith('.json')) {
+          const session = await githubAPI.readJSON<TradingSession>(`data/sessions/${file}`);
+          if (session) sessions.push(session);
+        }
+      }
+
+      const insights = (await githubAPI.readJSON<Insight[]>('data/insights.json')) || [];
+      const macro = (await githubAPI.readJSON<MacroInsight[]>('data/macro.json')) || [];
+
+      const fresh: AppData = {
+        config: configData || EMPTY_DATA.config,
+        sessions: sessions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+        insights: insights.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+        macro: macro.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+      };
+      setData(fresh);
+      saveCache(fresh);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load data');
+      setError(err instanceof Error ? err.message : 'Failed to load data from GitHub');
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Save a session
+  useEffect(() => {
+    if (isConfigured) loadData();
+  }, [isConfigured, loadData]);
+
   const saveSession = useCallback(async (session: TradingSession) => {
     try {
       setLoading(true);
       setError(null);
+      await githubAPI.writeJSON(`data/sessions/${session.id}.json`, session, `Log session ${session.id}: ${session.title}`);
       setData(prev => {
         const sessions = prev.sessions.filter(s => s.id !== session.id);
         sessions.push(session);
         sessions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        return { ...prev, sessions };
+        const next = { ...prev, sessions };
+        saveCache(next);
+        return next;
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save session');
+      throw err;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Delete a session
   const deleteSession = useCallback(async (sessionId: string) => {
     try {
       setLoading(true);
       setError(null);
-      setData(prev => ({
-        ...prev,
-        sessions: prev.sessions.filter(s => s.id !== sessionId),
-      }));
+      await githubAPI.deleteFile(`data/sessions/${sessionId}.json`, `Delete session ${sessionId}`);
+      setData(prev => {
+        const next = { ...prev, sessions: prev.sessions.filter(s => s.id !== sessionId) };
+        saveCache(next);
+        return next;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete session');
+      throw err;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Add or update insight
   const saveInsight = useCallback(async (insight: Insight) => {
     try {
       setLoading(true);
       setError(null);
+      const insights = data.insights.filter(i => i.id !== insight.id);
+      insights.push(insight);
+      insights.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      await githubAPI.writeJSON('data/insights.json', insights, `Update insights: ${insight.id}`);
       setData(prev => {
-        const insights = prev.insights.filter(i => i.id !== insight.id);
-        insights.push(insight);
-        insights.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        return { ...prev, insights };
+        const next = { ...prev, insights };
+        saveCache(next);
+        return next;
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save insight');
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [data.insights]);
 
-  // Delete insight
   const deleteInsight = useCallback(async (insightId: string) => {
     try {
       setLoading(true);
       setError(null);
-      setData(prev => ({
-        ...prev,
-        insights: prev.insights.filter(i => i.id !== insightId),
-      }));
+      const insights = data.insights.filter(i => i.id !== insightId);
+      await githubAPI.writeJSON('data/insights.json', insights, `Delete insight ${insightId}`);
+      setData(prev => {
+        const next = { ...prev, insights };
+        saveCache(next);
+        return next;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete insight');
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [data.insights]);
 
-  // Save macro insight
   const saveMacroInsight = useCallback(async (macro: MacroInsight) => {
     try {
       setLoading(true);
       setError(null);
+      const macros = data.macro.filter(m => m.id !== macro.id);
+      macros.push(macro);
+      macros.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      await githubAPI.writeJSON('data/macro.json', macros, `Update macro insights: ${macro.id}`);
       setData(prev => {
-        const macros = prev.macro.filter(m => m.id !== macro.id);
-        macros.push(macro);
-        macros.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        return { ...prev, macro: macros };
+        const next = { ...prev, macro: macros };
+        saveCache(next);
+        return next;
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save macro insight');
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [data.macro]);
 
-  // Delete macro insight
   const deleteMacroInsight = useCallback(async (macroId: string) => {
     try {
       setLoading(true);
       setError(null);
-      setData(prev => ({
-        ...prev,
-        macro: prev.macro.filter(m => m.id !== macroId),
-      }));
+      const macros = data.macro.filter(m => m.id !== macroId);
+      await githubAPI.writeJSON('data/macro.json', macros, `Delete macro insight ${macroId}`);
+      setData(prev => {
+        const next = { ...prev, macro: macros };
+        saveCache(next);
+        return next;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete macro insight');
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [data.macro]);
 
-  // Export all data as JSON
+  // Export the current in-memory snapshot as a local backup file.
   const exportData = useCallback(() => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -168,34 +216,13 @@ export function useDataStore() {
     URL.revokeObjectURL(url);
   }, [data]);
 
-  // Import data from JSON
-  const importData = useCallback(async (file: File) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const text = await file.text();
-      const imported = JSON.parse(text) as AppData;
-      if (!imported.config || !imported.sessions || !imported.insights || !imported.macro) {
-        throw new Error('Invalid data format');
-      }
-      setData(imported);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to import data');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Reset to seed data
-  const resetData = useCallback(() => {
-    setData(SEED_DATA);
-  }, []);
-
   return {
     data,
     loading,
     error,
     isConfigured,
+    configure,
+    disconnect,
     loadData,
     saveSession,
     deleteSession,
@@ -204,7 +231,5 @@ export function useDataStore() {
     saveMacroInsight,
     deleteMacroInsight,
     exportData,
-    importData,
-    resetData,
   };
 }
