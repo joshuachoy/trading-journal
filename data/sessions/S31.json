@@ -1,0 +1,10 @@
+{
+  "id": "S31",
+  "date": "2026-08-14",
+  "title": "Out Half the Day. Missed the Late USD Break. PHP Price Action Confounding.",
+  "journal": "Out of the office for half the day, so limited trading. Had been positioned for short USD buyers all week, but that thesis didn't play out until very late Friday, on the back of US retail sales data. By the time it hit, I had no position left in my own currencies — PHP and THB, the ones I usually look after. Price action was hard to read, especially in PHP: USD/SGD came down all the way to 1.2770, while USD/PHP moved higher against the broader DXY move. Need to reassess next week and figure out why the divergence happened.",
+  "pnl": 0,
+  "tags": ["USD", "PHP", "THB", "SGD", "DXY", "retail sales"],
+  "failureModes": ["Thesis rigidity / macro blindness"],
+  "conviction": 2
+}
