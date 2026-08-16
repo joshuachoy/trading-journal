@@ -5,6 +5,8 @@
   "journal": "3.3bn Flow Managed. No Override. Undersizing in Hedge Context.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

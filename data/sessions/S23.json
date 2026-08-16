@@ -5,6 +5,8 @@
   "journal": "Wrong Fade. No Stop. 2mio Long Into FED Tomorrow.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Low-conviction unplanned trades"
+  ],
   "conviction": 3
 }

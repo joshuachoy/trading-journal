@@ -5,6 +5,9 @@
   "journal": "Best entry (day low). Impatient exit.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Impatience / early TP",
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

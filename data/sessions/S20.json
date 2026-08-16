@@ -5,6 +5,8 @@
   "journal": "2am TP Override. Intraday Holding Discipline Strong.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

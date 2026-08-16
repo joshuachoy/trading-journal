@@ -5,6 +5,9 @@
   "journal": "First session back. FOMO entries, loss aversion exits.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "FOMO / chasing entries",
+    "Loss aversion / reactive exits"
+  ],
   "conviction": 3
 }

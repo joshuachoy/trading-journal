@@ -5,6 +5,8 @@
   "journal": "Best first half. Thesis anchoring in second half.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Thesis rigidity / macro blindness"
+  ],
   "conviction": 3
 }

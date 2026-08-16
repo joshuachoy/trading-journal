@@ -4,7 +4,11 @@
   "title": "Correct USDIDR setup. Overrode written TP.",
   "journal": "Correct USDIDR setup. Overrode written TP.",
   "pnl": 0,
-  "tags": [],
-  "failureModes": [],
+  "tags": [
+    "USDIDR"
+  ],
+  "failureModes": [
+    "Impatience / early TP"
+  ],
   "conviction": 3
 }

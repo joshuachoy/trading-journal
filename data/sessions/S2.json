@@ -5,6 +5,8 @@
   "journal": "Missed 61.00 breakout. Left >$30k on table.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

@@ -4,7 +4,11 @@
   "title": "+10k From -3k on USDKRW. Two Distinct Early-Exit Mechanisms.",
   "journal": "+10k From -3k on USDKRW. Two Distinct Early-Exit Mechanisms.",
   "pnl": 10000,
-  "tags": [],
-  "failureModes": [],
+  "tags": [
+    "USDKRW"
+  ],
+  "failureModes": [
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

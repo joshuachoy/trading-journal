@@ -5,6 +5,8 @@
   "journal": "First day back from reservist. Whipsawed.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Revenge / whipsaw trading"
+  ],
   "conviction": 3
 }

@@ -5,6 +5,10 @@
   "journal": "-$40k day. Flow loss + undersized correct flip.",
   "pnl": -40000,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Undersizing vs conviction",
+    "Loss aversion / reactive exits",
+    "Operational / flow management errors"
+  ],
   "conviction": 3
 }

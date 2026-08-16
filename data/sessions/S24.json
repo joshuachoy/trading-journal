@@ -5,6 +5,8 @@
   "journal": "OCO Cancelled Before Resolution. Most Severe Override Yet.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Loss aversion / reactive exits"
+  ],
   "conviction": 3
 }

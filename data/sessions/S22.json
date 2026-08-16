@@ -4,7 +4,11 @@
   "title": "eNDF Coverage. USDPHP Caught Bottom. Missed Flip Short.",
   "journal": "eNDF Coverage. USDPHP Caught Bottom. Missed Flip Short.",
   "pnl": 0,
-  "tags": [],
-  "failureModes": [],
+  "tags": [
+    "USDPHP"
+  ],
+  "failureModes": [
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

@@ -5,6 +5,8 @@
   "journal": "Written Plan Existed. Not Followed. Pair Hit Target.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Low-conviction unplanned trades"
+  ],
   "conviction": 3
 }

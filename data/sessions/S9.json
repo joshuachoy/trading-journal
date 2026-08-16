@@ -5,6 +5,8 @@
   "journal": "Best balanced session. Trailing stop misapplied.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

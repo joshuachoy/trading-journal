@@ -4,7 +4,10 @@
   "title": "Best USDPHP Execution. USDJPY CPI Decision.",
   "journal": "Best USDPHP Execution. USDJPY CPI Decision.",
   "pnl": 0,
-  "tags": [],
+  "tags": [
+    "USDPHP",
+    "USDJPY"
+  ],
   "failureModes": [],
   "conviction": 3
 }

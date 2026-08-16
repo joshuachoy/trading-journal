@@ -4,7 +4,12 @@
   "title": "USDJPY Stop Taken Cleanly. USDPHP Reactive Cut.",
   "journal": "USDJPY Stop Taken Cleanly. USDPHP Reactive Cut.",
   "pnl": 0,
-  "tags": [],
-  "failureModes": [],
+  "tags": [
+    "USDJPY",
+    "USDPHP"
+  ],
+  "failureModes": [
+    "Loss aversion / reactive exits"
+  ],
   "conviction": 3
 }

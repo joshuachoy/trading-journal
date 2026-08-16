@@ -4,7 +4,12 @@
   "title": "USDIDR Early Exit + USDPHP Overnight",
   "journal": "USDIDR Early Exit + USDPHP Overnight",
   "pnl": 0,
-  "tags": [],
-  "failureModes": [],
+  "tags": [
+    "USDIDR",
+    "USDPHP"
+  ],
+  "failureModes": [
+    "Loss aversion / reactive exits"
+  ],
   "conviction": 3
 }

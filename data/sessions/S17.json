@@ -4,7 +4,9 @@
   "title": "+20k. USDJPY Held Through NFP. Pre-Acceptance Working.",
   "journal": "+20k. USDJPY Held Through NFP. Pre-Acceptance Working.",
   "pnl": 20000,
-  "tags": [],
+  "tags": [
+    "USDJPY"
+  ],
   "failureModes": [],
-  "conviction": 3
+  "conviction": 4
 }

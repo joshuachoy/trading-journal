@@ -5,6 +5,8 @@
   "journal": "Month-end flow. 40% capture. Undersized own book.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Undersizing vs conviction"
+  ],
   "conviction": 3
 }

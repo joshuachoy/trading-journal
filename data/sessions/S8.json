@@ -5,6 +5,8 @@
   "journal": "Worst day. Missed client order. Intervention flow.",
   "pnl": 0,
   "tags": [],
-  "failureModes": [],
+  "failureModes": [
+    "Operational / flow management errors"
+  ],
   "conviction": 3
 }

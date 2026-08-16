@@ -4,7 +4,9 @@
   "title": "Holiday Session. Missed USDPHP Move. Trading Style Discussion.",
   "journal": "Holiday Session. Missed USDPHP Move. Trading Style Discussion.",
   "pnl": 0,
-  "tags": [],
+  "tags": [
+    "USDPHP"
+  ],
   "failureModes": [],
   "conviction": 3
 }
